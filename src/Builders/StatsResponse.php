@@ -3,6 +3,7 @@
 namespace ToneflixCode\CuttlyPhp\Builders;
 
 use stdClass;
+use ToneflixCode\CuttlyPhp\Cuttly;
 
 final class StatsResponse
 {
@@ -20,7 +21,7 @@ final class StatsResponse
      *  bots:array<int,object{name:string,clicks:int}>,
      * }
      */
-    public object $bots;
+    public object|array|string|null $bots = null;
 
     /**
      * Total number of clicks
@@ -57,7 +58,7 @@ final class StatsResponse
      *  ref:array<int,object{link:string,clicks:int}>,
      * }
      */
-    public object $refs;
+    public object|array|string|null $refs = null;
 
     /**
      * Date of shortening the link
@@ -99,7 +100,7 @@ final class StatsResponse
      *  brand:array<int,object{tag:string,clicks:int}>,
      * }
      */
-    public object $devices;
+    public object|array|string|null $devices = null;
 
     public function __construct(protected stdClass $data)
     {
@@ -140,11 +141,28 @@ final class StatsResponse
         }
 
         if (isset($data->bots)) {
-            $this->bots = $data->bots;
+            $this->bots = $this->decode($data->bots);
+        }
+
+        if (isset($data->refs)) {
+            $this->refs = $this->decode($data->refs);
         }
 
         if (isset($data->devices)) {
-            $this->devices = $data->devices;
+            $this->devices = $this->decode($data->devices);
         }
+    }
+
+    /**
+     * Cutt.ly may send nested stats as JSON-encoded strings, so decode those
+     * and keep anything else as it was sent.
+     */
+    private function decode(mixed $value): mixed
+    {
+        if (! is_string($value) || ! Cuttly::jsonValidate($value)) {
+            return $value;
+        }
+
+        return json_decode($value);
     }
 }
