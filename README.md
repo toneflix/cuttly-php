@@ -15,7 +15,7 @@ If you use Laravel you might also want to checkout [Cuttly Laravel](https://gith
 
 ## Requirements
 
-- [PHP >= 8.1](http://php.net/)
+- [PHP >= 8.2](http://php.net/)
 - [Guzzle, PHP HTTP client >= 7.1](https://github.com/guzzle/guzzle) - Auto installs with composer
 - [PHP dotenv >= 5.6](https://github.com/vlucas/phpdotenv) - Auto installs with composer
 
