@@ -48,7 +48,7 @@ jobs:
           cat .env
 
       - name: Execute tests
-        run: ./vendor/bin/pest --coverage --ci
+        run: ./vendor/bin/pest --coverage --ci --exclude-group=live
         env:
           XDEBUG_MODE: coverage
           CUTTLY_API_KEY: ${{ secrets.CUTTLY_API_KEY }}
@@ -59,3 +59,29 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./build/logs/clover.xml
+
+  live-api:
+    needs: test
+    runs-on: ubuntu-latest
+    name: Live Cutt.ly API
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --prefer-stable --prefer-dist --no-interaction
+
+      - name: Execute live API tests
+        run: ./vendor/bin/pest --ci --display-errors --testdox --no-coverage --group=live
+        env:
+          CUTTLY_API_KEY: ${{ secrets.CUTTLY_API_KEY }}
+          CUTTLY_TEAM_API_KEY: ${{ secrets.CUTTLY_TEAM_API_KEY }}
+          # Each live test makes up to 3 calls, so tests run a minute apart and a refused one waits and retries
+          CUTTLY_THROTTLE_SECONDS: 61
