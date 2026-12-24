@@ -73,15 +73,22 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: 8.4
-          coverage: none
+          coverage: xdebug
 
       - name: Install dependencies
         run: composer update --prefer-stable --prefer-dist --no-interaction
 
       - name: Execute live API tests
-        run: ./vendor/bin/pest --ci --display-errors --testdox --no-coverage --group=live
+        run: ./vendor/bin/pest --ci --display-errors --testdox --coverage --group=live
         env:
+          XDEBUG_MODE: coverage
           CUTTLY_API_KEY: ${{ secrets.CUTTLY_API_KEY }}
           CUTTLY_TEAM_API_KEY: ${{ secrets.CUTTLY_TEAM_API_KEY }}
           # Each live test makes up to 3 calls, so tests run a minute apart and a refused one waits and retries
           CUTTLY_THROTTLE_SECONDS: 61
+
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./build/logs/clover.xml
