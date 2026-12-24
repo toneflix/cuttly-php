@@ -1,5 +1,7 @@
 <?php
 
+use ToneflixCode\CuttlyPhp\Exceptions\FailedRequestException;
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -39,7 +41,34 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Pause before a live Cutt.ly test so its calls stay within the API's per-minute limit.
+ */
+function throttleLiveApi(): void
 {
-    // ..
+    $seconds = (int) getenv('CUTTLY_THROTTLE_SECONDS');
+
+    if ($seconds > 0) {
+        sleep($seconds);
+    }
+}
+
+/**
+ * Run a live Cutt.ly test, waiting out the rate limit and trying once more if Cutt.ly refuses it.
+ */
+function retryWhenThrottled(Closure $test): mixed
+{
+    try {
+        return $test();
+    } catch (FailedRequestException $exception) {
+        $seconds = (int) getenv('CUTTLY_THROTTLE_SECONDS');
+
+        if ($seconds <= 0 || ! str_contains($exception->getMessage(), 'Too many requests')) {
+            throw $exception;
+        }
+
+        sleep($seconds);
+
+        return $test();
+    }
 }
